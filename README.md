@@ -1,5 +1,12 @@
 # kafka-telemetry-pipeline
 
+![CI](https://github.com/vinaymohan768/kafka-telemetry-pipeline/actions/workflows/ci.yml/badge.svg)
+![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python&logoColor=white)
+![Kafka](https://img.shields.io/badge/Apache_Kafka-2.x-231F20?logo=apachekafka&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.111-009688?logo=fastapi&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+
 Real-time device telemetry pipeline built with Apache Kafka, Python, PostgreSQL, and FastAPI. Simulates a fleet of 50 devices sending telemetry events, detects anomalies using a sliding-window Z-score algorithm, and exposes queryable metrics via a REST API.
 
 **Sustained throughput:** 500 events/sec · **End-to-end latency:** sub-100ms · **Anomaly detection:** per-device, stateless, O(1) per event

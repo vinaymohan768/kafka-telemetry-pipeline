@@ -2,14 +2,11 @@
 sliding_window.py
 
 Per-device sliding window anomaly detector using Welford's online algorithm
-for computing rolling mean and variance in O(1) per update — no full window
+for computing rolling mean and variance in O(1) per update -- no full window
 scan required.
 
-Design choices:
-- Each device gets its own independent window (no cross-device state)
-- Welford's algorithm avoids recomputing sum/sum-of-squares on every eviction
-- Z-score threshold is configurable per metric
-- Minimum window size prevents false positives during warmup
+Each device maintains independent per-metric windows; partition affinity in Kafka
+means a single consumer thread owns each device's state with no locking required.
 
 Metrics evaluated independently:
   - cpu_usage_pct
@@ -100,8 +97,8 @@ class WelfordState:
 
 MONITORED_METRICS = ["cpu_usage_pct", "signal_strength_dbm", "throughput_mbps", "memory_usage_pct"]
 
-# Z-score thresholds per metric
-# Signal and throughput use lower thresholds — network degradation appears as
+# Z-score thresholds per metric.
+# Signal and throughput use lower thresholds -- network degradation appears as
 # sustained subtle drift rather than sharp spikes.
 THRESHOLDS: dict[str, dict[str, float]] = {
     "cpu_usage_pct":       {"warning": 2.0, "critical": 3.0},
@@ -115,7 +112,7 @@ class SlidingWindowDetector:
     """
     Maintains per-device, per-metric Welford windows.
     Thread-safe if access is serialized per device (single consumer thread
-    per partition is the standard Kafka pattern — no locking needed).
+    per partition is the standard Kafka pattern -- no locking needed).
     """
 
     def __init__(self, window_size: int = 60):
@@ -123,7 +120,7 @@ class SlidingWindowDetector:
         Args:
             window_size: Number of readings to keep per device per metric.
                          At 500 events/sec across 50 devices, each device
-                         receives ~10 events/sec, so window_size=60 ≈ 6 seconds.
+                         receives ~10 events/sec, so window_size=60 ~ 6 seconds.
         """
         self.window_size = window_size
         # device_id -> metric -> WelfordState
@@ -153,7 +150,7 @@ class SlidingWindowDetector:
 
             std = state.std_dev
             if std < 1e-6:
-                continue  # flat signal — nothing to detect against
+                continue  # flat signal -- nothing to detect against
 
             z = abs(value - state.mean) / std
             thresholds = THRESHOLDS[metric]
