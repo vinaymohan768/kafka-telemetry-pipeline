@@ -34,7 +34,7 @@ class DeviceProfile:
     model: str
     firmware: str
     network_type: str
-    # Baseline ranges — used to generate realistic drift
+    # Baseline ranges: used to generate realistic drift
     cpu_base: float
     mem_base: float
     signal_base: float
@@ -47,11 +47,11 @@ class TelemetryEvent:
     firmware: str
     network_type: str
     timestamp: str
-    cpu_usage_pct: float       # 0–100
-    memory_usage_pct: float    # 0–100
+    cpu_usage_pct: float       # 0-100
+    memory_usage_pct: float    # 0-100
     signal_strength_dbm: float # -120 to -40 dBm
-    throughput_mbps: float     # 0–1000
-    battery_pct: float         # 0–100
+    throughput_mbps: float     # 0-1000
+    battery_pct: float         # 0-100
     event_type: str            # "normal" | "degraded" | "critical"
 
 
@@ -171,7 +171,7 @@ def run():
             value=payload,
             callback=delivery_report,
         )
-        producer.poll(0)  # non-blocking — trigger callbacks
+        producer.poll(0)  # non-blocking: trigger callbacks
         sent += 1
 
         if sent % 10_000 == 0:

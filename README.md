@@ -34,7 +34,7 @@ Real-time device telemetry pipeline built with Apache Kafka, Python, PostgreSQL,
               │                                 │
               │  1. Deserialize JSON event      │
               │  2. Sliding-window detector     │  per-device Welford state
-              │     (cpu, signal, throughput,   │  Z-score threshold: 2.0–3.0
+              │     (cpu, signal, throughput,   │  Z-score threshold: 2.0-3.0
               │      memory)                    │
               │  3. Batch insert → PostgreSQL   │  200 events / 500ms flush
               │  4. Publish alerts → Kafka      │  if anomaly detected
@@ -67,15 +67,15 @@ Real-time device telemetry pipeline built with Apache Kafka, Python, PostgreSQL,
 
 ## Key Design Decisions
 
-**Kafka partitioning by device_id** — Events for the same device always land on the same partition. The consumer maintains sliding-window state in memory per device with no distributed coordination, no Redis, no shared state. This is the standard pattern for stateful stream processing without a full Flink/Spark deployment.
+**Kafka partitioning by device_id**: Events for the same device always land on the same partition. The consumer maintains sliding-window state in memory per device with no distributed coordination, no Redis, no shared state. This is the standard pattern for stateful stream processing without a full Flink/Spark deployment.
 
-**Welford's online algorithm** — Rolling mean and variance computed in O(1) per event using Welford's method. No full window scan on each update. Supports online removal of evicted values for true sliding-window behavior. See [`anomaly_detector/sliding_window.py`](anomaly_detector/sliding_window.py).
+**Welford's online algorithm**: Rolling mean and variance computed in O(1) per event using Welford's method. No full window scan on each update. Supports online removal of evicted values for true sliding-window behavior. See [`anomaly_detector/sliding_window.py`](anomaly_detector/sliding_window.py).
 
-**Manual Kafka offset commit** — Consumer commits offsets only after a successful PostgreSQL batch write. No event is lost between a Kafka commit and a failed DB write. This trades some throughput for at-least-once delivery semantics.
+**Manual Kafka offset commit**: Consumer commits offsets only after a successful PostgreSQL batch write. No event is lost between a Kafka commit and a failed DB write. This trades some throughput for at-least-once delivery semantics.
 
-**PostgreSQL range partitioning** — `telemetry_events` is partitioned by month. Queries filtered by time range scan only the relevant partition(s). Composite B-tree index on `(device_id, event_timestamp DESC)` covers the primary access pattern: "give me the last N readings for device X."
+**PostgreSQL range partitioning**: `telemetry_events` is partitioned by month. Queries filtered by time range scan only the relevant partition(s). Composite B-tree index on `(device_id, event_timestamp DESC)` covers the primary access pattern: "give me the last N readings for device X."
 
-**Partial index on critical events** — A separate partial index on `event_type = 'critical'` keeps critical-event queries fast without bloating the main index.
+**Partial index on critical events**: A separate partial index on `event_type = 'critical'` keeps critical-event queries fast without bloating the main index.
 
 ---
 
@@ -88,9 +88,9 @@ The detector runs a **per-device, per-metric sliding window** of the last 60 rea
 | `cpu_usage_pct` | 2.0 | 3.0 | Sharp spikes indicate runaway processes |
 | `signal_strength_dbm` | 1.8 | 2.5 | Network degradation appears as sustained drift |
 | `throughput_mbps` | 1.8 | 2.5 | Low threshold catches gradual throughput erosion |
-| `memory_usage_pct` | 2.2 | 3.2 | Memory grows slower — higher threshold reduces noise |
+| `memory_usage_pct` | 2.2 | 3.2 | Memory grows slower: higher threshold reduces noise |
 
-The window requires at least 30 readings before flagging anomalies (warmup guard). Approximately 2% of simulated events are injected anomalies — CPU spikes, signal drops, or throughput crashes.
+The window requires at least 30 readings before flagging anomalies (warmup guard). Approximately 2% of simulated events are injected anomalies: CPU spikes, signal drops, or throughput crashes.
 
 ---
 
@@ -162,27 +162,13 @@ Benchmarked on a single machine (MacBook M2, 16GB RAM):
 |---|---|
 | Producer throughput | 500 events/sec sustained |
 | Consumer processing | < 2ms per event (anomaly detection + deserialization) |
-| DB batch write (200 events) | 8–15ms |
-| End-to-end latency (produce → DB) | 60–95ms (p99) |
-| API response — device metrics | 12–30ms |
-| API response — recent anomalies | 8–20ms |
+| DB batch write (200 events) | 8-15ms |
+| End-to-end latency (produce → DB) | 60-95ms (p99) |
+| API response: device metrics | 12-30ms |
+| API response: recent anomalies | 8-20ms |
 
 ---
 
 ## Configuration
 
-All services are configured via environment variables. Override in `docker-compose.yml` or pass directly:
-
-| Variable | Default | Description |
-|---|---|---|
-| `DEVICE_COUNT` | 50 | Number of simulated devices |
-| `EVENTS_PER_SECOND` | 500 | Target producer throughput |
-| `ANOMALY_WINDOW_SIZE` | 60 | Sliding window size per device per metric |
-| `DB_BATCH_SIZE` | 200 | Events per PostgreSQL batch insert |
-| `FLUSH_INTERVAL_MS` | 500 | Max time between DB flushes |
-
----
-
-## Tech Stack
-
-`Python 3.11` `Apache Kafka` `PostgreSQL 16` `FastAPI` `confluent-kafka` `psycopg2` `Docker Compose`
+All services are configured via

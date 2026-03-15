@@ -32,7 +32,7 @@ from anomaly_detector import SlidingWindowDetector, AnomalyResult
 
 logging.basicConfig(
     level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s — %(message)s",
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 log = logging.getLogger("consumer")
 
@@ -181,7 +181,7 @@ def run():
     running = True
     def handle_signal(sig, frame):
         nonlocal running
-        log.info("Shutdown signal — draining pipeline...")
+        log.info("Shutdown signal: draining pipeline...")
         running = False
 
     signal.signal(signal.SIGINT, handle_signal)

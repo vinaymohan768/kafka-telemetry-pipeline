@@ -1,17 +1,17 @@
 """
-main.py — Telemetry Query API
+main.py: Telemetry Query API
 
 FastAPI service exposing queryable views into the telemetry_events and
 anomaly_alerts PostgreSQL tables. Designed for dashboards, monitoring
 systems, and ad-hoc diagnostics.
 
 Endpoints:
-  GET /health                              — liveness + DB connectivity check
-  GET /devices                             — list all known devices
-  GET /devices/{device_id}/metrics         — recent telemetry for a device
-  GET /devices/{device_id}/anomalies       — anomaly history for a device
-  GET /anomalies/recent                    — latest anomalies across all devices
-  GET /stats/summary                       — aggregate pipeline stats
+  GET /health                             : liveness + DB connectivity check
+  GET /devices                            : list all known devices
+  GET /devices/{device_id}/metrics        : recent telemetry for a device
+  GET /devices/{device_id}/anomalies      : anomaly history for a device
+  GET /anomalies/recent                   : latest anomalies across all devices
+  GET /stats/summary                      : aggregate pipeline stats
 """
 
 import os
@@ -38,7 +38,7 @@ DB_DSN = (
     f"connect_timeout=5"
 )
 
-# ── Connection pool (simple — use pgbouncer or asyncpg for prod scale) ────────
+# ── Connection pool (simple: use pgbouncer or asyncpg for prod scale) ────────
 
 _conn: Optional[psycopg2.extensions.connection] = None
 

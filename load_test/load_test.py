@@ -123,7 +123,7 @@ def run_api_test():
 
 
 if __name__ == "__main__":
-    print("Kafka Telemetry Pipeline — Load Test")
+    print("Kafka Telemetry Pipeline: Load Test")
     print("Make sure docker compose is running before starting.")
     run_throughput_test()
     run_api_test()

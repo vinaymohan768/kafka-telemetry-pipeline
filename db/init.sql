@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS telemetry_events (
     ingested_at         TIMESTAMPTZ     NOT NULL DEFAULT NOW()
 ) PARTITION BY RANGE (event_timestamp);
 
--- Monthly partitions — add new ones as needed or automate with pg_partman
+-- Monthly partitions : add new ones as needed or automate with pg_partman
 CREATE TABLE IF NOT EXISTS telemetry_events_2025_01
     PARTITION OF telemetry_events
     FOR VALUES FROM ('2025-01-01') TO ('2025-02-01');
